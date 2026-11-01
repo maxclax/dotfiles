@@ -2958,16 +2958,7 @@ HTML-FN and TXT-FN, when given, transform each flavour before copying."
     (delete-file hf)
     (delete-file tf)))
 
-(defun my/org-copy-rich-html ()
-  "Copy the current Org buffer to the clipboard as HTML (rich) + plain text.
-Paste into any web editor to keep headings, bold, italic, links and lists; paste
-into a shell to get clean text. For code-heavy posts the browser route
-(C-c C-e h o) still renders code blocks most faithfully."
-  (interactive)
-  (my/org--copy-rich-html)
-  (message "Copied to clipboard (HTML + text)."))
-
-;; Per-project web settings, set in the site's .dir-locals.el (C-c n M).
+;; Per-project web settings, set in the site's .dir-locals.el (C-c n m).
 (defvar-local my/web-static-root nil
   "Directory, relative to its .dir-locals.el, served at `my/web-static-url'.")
 (defvar-local my/web-static-url nil
@@ -3009,7 +3000,7 @@ With fewer than three, return the start of THANKS-RE, else the end."
           (length text)))))
 
 (defun my/org-copy-rich-html-for-web ()
-  "Like `my/org-copy-rich-html', with pictures as public URLs.
+  "Copy the Org buffer as HTML + text, with pictures as public URLs.
 Local <img> sources become `my/web-static-url' links, captions stay
 <figcaption>, links to other posts go to their #+MEDIUM address, and
 `my/web-post-url' adds a \"read it free on my blog\" note after the third paragraph."
@@ -3028,12 +3019,27 @@ Local <img> sources become `my/web-static-url' links, captions stay
                     (format my/web-post-url (file-name-base buffer-file-name))))
          (title (cadr (assoc "TITLE" (org-collect-keywords '("TITLE")))))
          (count 0)
+         (videos 0)
          missing
          no-medium
          (post-fmt my/web-post-url)
          ;; Links to sibling posts go to their Medium copy (else the site).
          (org-export-before-parsing-functions
           (cons (lambda (_backend)
+                  ;; Medium takes no video files: link the public copy instead.
+                  (goto-char (point-min))
+                  (while (re-search-forward
+                          "^\\(?:#\\+CAPTION:[ \t]*\\(.*\\)\n\\)?\\[\\[file:\\([^]]+\\.\\(?:mp4\\|mov\\|webm\\)\\)\\]\\]$"
+                          nil t)
+                    (let ((caption (match-string-no-properties 1))
+                          (file (expand-file-name (match-string-no-properties 2) dir)))
+                      (unless (file-exists-p file) (push (match-string 2) missing))
+                      (setq videos (1+ videos))
+                      (replace-match
+                       (format "▶ [[%s%s][Watch the video%s]]"
+                               base (file-relative-name file root)
+                               (if caption (concat ": " caption) ""))
+                       t t)))
                   (goto-char (point-min))
                   (while (re-search-forward org-link-bracket-re nil t)
                     (let ((beg (match-beginning 0))
@@ -3077,6 +3083,25 @@ Local <img> sources become `my/web-static-url' links, captions stay
             ;; Medium shows the figcaption; drop Org's "Figure N:" prefix.
             (setq html (replace-regexp-in-string
                         "<span class=\"figure-number\">[^<]*</span>" "" html t t))
+            ;; Alt text is the caption (else the title), not the file name.
+            (setq html (replace-regexp-in-string
+                        "<figure[^>]*>\\(?:.\\|\n\\)*?</figure>"
+                        (lambda (m)
+                          (save-match-data
+                            (let ((alt (if (string-match "<figcaption>\\(\\(?:.\\|\n\\)*?\\)</figcaption>" m)
+                                           (string-trim (replace-regexp-in-string
+                                                         "<[^>]*>" "" (match-string 1 m)))
+                                         (and title (org-html-encode-plain-text title)))))
+                              (if alt
+                                  (replace-regexp-in-string
+                                   "\\(<img [^>]*\\)alt=\"[^\"]*\""
+                                   (lambda (i)
+                                     (concat (match-string 1 i)
+                                             (format "alt=\"%s\""
+                                                     (replace-regexp-in-string "\"" "&quot;" alt))))
+                                   m t t)
+                                m))))
+                        html t t))
             ;; Medium splits <pre> at blank lines and pads quotes with empty
             ;; paragraphs: keep each one a single block.
             (setq html (replace-regexp-in-string
@@ -3144,8 +3169,9 @@ Local <img> sources become `my/web-static-url' links, captions stay
          (org-html-htmlize-output-type nil))
     (my/org--copy-rich-html html-fn txt-fn)
     (setq no-medium (delete-dups (nreverse no-medium)))
-    (message "Copied for the web: %d picture%s rewritten%s; %s.%s%s"
+    (message "Copied for the web: %d picture%s%s rewritten%s; %s.%s%s"
              count (if (= count 1) "" "s")
+             (if (> videos 0) (format ", %d video link%s" videos (if (= videos 1) "" "s")) "")
              (if missing (format " (%d missing)" (length missing)) "")
              (if post "blog note after the third paragraph" "no blog note")
              (if missing
