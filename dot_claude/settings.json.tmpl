@@ -1,12 +1,6 @@
 {
-  "autoUpdate": true,
   "cleanupPeriodDays": 45,
   "env": {},
-  "statusLine": {
-    "type": "command",
-    "command": "{{ .chezmoi.homeDir }}/.claude/statusline.sh",
-    "refreshInterval": 60
-  },
   "permissions": {
     "allow": [],
     "deny": [
@@ -52,15 +46,33 @@
       "Bash(**{{ .workspace_extra }}/**)"
     ]
   },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{ .chezmoi.homeDir }}/.claude/hooks/check-no-claude-watermark.sh"
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "{{ .chezmoi.homeDir }}/.claude/statusline.sh",
+    "refreshInterval": 60
+  },
   "enabledPlugins": {
     "playwright@claude-plugins-official": false,
     "pyright-lsp@claude-plugins-official": false,
     "frontend-design@claude-plugins-official": false,
     "typescript-lsp@claude-plugins-official": true,
-    "swift-lsp@claude-plugins-official": true,
     "security-guidance@claude-code-plugins": false,
     "superpowers@claude-plugins-official": true,
-    "ui-ux-pro-max@ui-ux-pro-max-skill": true
+    "ui-ux-pro-max@ui-ux-pro-max-skill": true,
+    "swift-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "superpowers-marketplace": {
@@ -76,20 +88,8 @@
       }
     }
   },
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{ .chezmoi.homeDir }}/.claude/hooks/check-no-claude-watermark.sh"
-          }
-        ]
-      }
-    ]
-  },
-  "mcpServers": {},
+  "agentPushNotifEnabled": true,
   "voiceEnabled": true,
-  "agentPushNotifEnabled": true
+  "autoUpdate": true,
+  "mcpServers": {}
 }

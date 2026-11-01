@@ -1,86 +1,179 @@
-# -*- mode: conf-toml; -*-
-# Grok Build global configuration
-# Source: {{ .chezmoi.sourceDir }}/dot_grok/config.toml.tmpl
-#
-# This file provides access control rules (permissions) for Grok Build.
-# It is intentionally minimal.
-#
-# Skills, hooks, commands, and MCP servers are currently inherited from
-# ~/.claude/ via Grok Build's built-in Claude Code compatibility layer.
-# We are not duplicating those yet.
+{{/* -*- mode: conf-toml; -*- */ -}}
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/.env"
 
-# ----------------------------------------------------------------------
-# Access rules (translated from Claude Code permissions)
-#
-# IMPORTANT: `rules` is a TOP-LEVEL key and must stay ABOVE the [ui] table.
-# In TOML, any key after a [table] header belongs to that table — if `rules`
-# were placed below [ui] it would parse as `ui.rules` and Grok would ignore
-# it (silently disabling every deny rule).
-#
-# Deny rules always take precedence. These protect sensitive files.
-# ----------------------------------------------------------------------
-rules = [
-  # Environment files
-  { action = "deny", tool = "read",  pattern = "**/.env" },
-  { action = "deny", tool = "read",  pattern = "**/.env.*" },
-  { action = "deny", tool = "bash",  pattern = "**/.env*" },
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/.env.*"
 
-  # Secrets directories
-  { action = "deny", tool = "read",  pattern = "**/secrets/**" },
-  { action = "deny", tool = "bash",  pattern = "**/secrets/**" },
+[[rules]]
+action = "deny"
+tool = "bash"
+pattern = "**/.env*"
 
-  # Cryptographic material
-  { action = "deny", tool = "read",  pattern = "**/*.pem" },
-  { action = "deny", tool = "bash",  pattern = "**/*.pem" },
-  { action = "deny", tool = "read",  pattern = "**/*.key" },
-  { action = "deny", tool = "bash",  pattern = "**/*.key" },
-  { action = "deny", tool = "read",  pattern = "**/id_rsa" },
-  { action = "deny", tool = "bash",  pattern = "**/id_rsa" },
-  { action = "deny", tool = "read",  pattern = "**/id_ed25519" },
-  { action = "deny", tool = "bash",  pattern = "**/id_ed25519" },
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/secrets/**"
 
-  # Kubernetes configuration
-  { action = "deny", tool = "read",  pattern = "**/kubeconfig" },
-  { action = "deny", tool = "read",  pattern = "**/kubeconfig.*" },
-  { action = "deny", tool = "read",  pattern = "**/*kubeconfig*" },
-  { action = "deny", tool = "read",  pattern = "**/*.tfstate*" },
-  { action = "deny", tool = "bash",  pattern = "**/kubeconfig*" },
-  { action = "deny", tool = "bash",  pattern = "**/*kubeconfig*" },
-  { action = "deny", tool = "bash",  pattern = "**/*.tfstate*" },
-  { action = "deny", tool = "read",  pattern = "**/.kube/config" },
-  { action = "deny", tool = "bash",  pattern = "**/.kube/config" },
+[[rules]]
+action = "deny"
+tool = "bash"
+pattern = "**/secrets/**"
 
-  # Helm / deployment values
-  { action = "deny", tool = "read",  pattern = "**/values/**" },
-  { action = "deny", tool = "bash",  pattern = "**/values/**" },
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/*.pem"
 
-  # Auth-source credentials (Emacs .authinfo, netrc)
-  { action = "deny", tool = "read",  pattern = "**/.authinfo" },
-  { action = "deny", tool = "read",  pattern = "**/.authinfo.gpg" },
-  { action = "deny", tool = "read",  pattern = "**/.netrc" },
-  { action = "deny", tool = "bash",  pattern = "**/.authinfo*" },
-  { action = "deny", tool = "bash",  pattern = "**/.netrc" },
+[[rules]]
+action = "deny"
+tool = "bash"
+pattern = "**/*.pem"
 
-  # Personal extra workspace (from chezmoi data)
-  { action = "deny", tool = "read",  pattern = "{{ .workspace_extra }}/**" },
-  { action = "deny", tool = "bash",  pattern = "{{ .workspace_extra }}/**" },
-]
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/*.key"
+
+[[rules]]
+action = "deny"
+tool = "bash"
+pattern = "**/*.key"
+
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/id_rsa"
+
+[[rules]]
+action = "deny"
+tool = "bash"
+pattern = "**/id_rsa"
+
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/id_ed25519"
+
+[[rules]]
+action = "deny"
+tool = "bash"
+pattern = "**/id_ed25519"
+
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/kubeconfig"
+
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/kubeconfig.*"
+
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/*kubeconfig*"
+
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/*.tfstate*"
+
+[[rules]]
+action = "deny"
+tool = "bash"
+pattern = "**/kubeconfig*"
+
+[[rules]]
+action = "deny"
+tool = "bash"
+pattern = "**/*kubeconfig*"
+
+[[rules]]
+action = "deny"
+tool = "bash"
+pattern = "**/*.tfstate*"
+
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/.kube/config"
+
+[[rules]]
+action = "deny"
+tool = "bash"
+pattern = "**/.kube/config"
+
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/values/**"
+
+[[rules]]
+action = "deny"
+tool = "bash"
+pattern = "**/values/**"
+
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/.authinfo"
+
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/.authinfo.gpg"
+
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "**/.netrc"
+
+[[rules]]
+action = "deny"
+tool = "bash"
+pattern = "**/.authinfo*"
+
+[[rules]]
+action = "deny"
+tool = "bash"
+pattern = "**/.netrc"
+
+[[rules]]
+action = "deny"
+tool = "read"
+pattern = "{{ .workspace_extra }}/**"
+
+[[rules]]
+action = "deny"
+tool = "bash"
+pattern = "{{ .workspace_extra }}/**"
 
 [ui]
-# Live machine uses always-approve (fewer prompts). "ask" is safer on a new box.
 permission_mode = "always-approve"
 yolo = false
 compact_mode = false
-# Claude-like: sending a prompt does not snap the viewport to the top.
 page_flip_on_send = false
 max_thoughts_width = 120
 fork_secondary_model = "grok-4.6"
 theme = "rosepine-moon"
 
-[models]
-default = "grok-4.7"
-default_reasoning_effort = "high"
+[cli]
+installer = "internal"
+
+[marketplace]
+default_skills_installs_purged = true
+official_marketplace_auto_installed = true
 
 [[marketplace.sources]]
 name = "xAI Official"
 git = "https://github.com/xai-org/plugin-marketplace.git"
+
+[models]
+default = "grok-4.7"
+default_reasoning_effort = "high"
