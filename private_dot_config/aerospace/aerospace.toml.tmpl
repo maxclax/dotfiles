@@ -222,6 +222,22 @@ run = "move-node-to-workspace I"
 if.app-id = "com.maxclax.sunclax"
 run = "move-node-to-workspace I"
 [[on-window-detected]]
+if.app-id = 'com.maxclax.tempo'
+if.window-title-regex-substring = '^PARA$'
+run = 'move-node-to-workspace 2'
+[[on-window-detected]]
+if.app-id = 'com.maxclax.tempo.dev'
+if.window-title-regex-substring = '^PARA$'
+run = 'move-node-to-workspace 2'
+[[on-window-detected]]
+if.app-id = 'com.maxclax.tempo'
+if.window-title-regex-substring = '^Drafts$'
+run = 'move-node-to-workspace 2'
+[[on-window-detected]]
+if.app-id = 'com.maxclax.tempo.dev'
+if.window-title-regex-substring = '^Drafts$'
+run = 'move-node-to-workspace 2'
+[[on-window-detected]]
 if.app-id = "com.maxclax.tempo"
 run = ["layout tiling", "move-node-to-workspace I"]
 [[on-window-detected]]
@@ -260,8 +276,17 @@ run = "move-node-to-workspace U"
 if.app-id = "at.obdev.littlesnitch.agent"
 run = "move-node-to-workspace U"
 [[on-window-detected]]
+if.app-id = "com.apple.FinalCut"
+run = "move-node-to-workspace U"
+[[on-window-detected]]
 if.app-id = 'com.apple.Photos'
 run = ["layout tiling", "move-node-to-workspace U"]
+[[on-window-detected]]
+if.app-id = "com.blackmagic-design.DaVinciResolve"
+run = "move-node-to-workspace U"
+[[on-window-detected]]
+if.app-id = "com.blackmagic-design.DaVinciResolveLite"
+run = "move-node-to-workspace U"
 [[on-window-detected]]
 if.app-id = "com.iggsoftware.banktivity"
 run = "move-node-to-workspace U"
