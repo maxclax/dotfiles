@@ -251,9 +251,6 @@ run = ["layout tiling", "move-node-to-workspace M"]
 if.app-id = 'com.apple.Music'
 run = ["layout tiling", "move-node-to-workspace M"]
 [[on-window-detected]]
-if.app-id = 'com.apple.Photos'
-run = ["layout tiling", "move-node-to-workspace M"]
-[[on-window-detected]]
 if.app-id = 'com.apple.Preview'
 run = ["layout tiling", "move-node-to-workspace M"]
 
@@ -268,6 +265,18 @@ if.app-id = "at.obdev.littlesnitch"
 run = "move-node-to-workspace U"
 [[on-window-detected]]
 if.app-id = "at.obdev.littlesnitch.agent"
+run = "move-node-to-workspace U"
+[[on-window-detected]]
+if.app-id = "com.apple.FinalCut"
+run = "move-node-to-workspace U"
+[[on-window-detected]]
+if.app-id = 'com.apple.Photos'
+run = ["layout tiling", "move-node-to-workspace U"]
+[[on-window-detected]]
+if.app-id = "com.blackmagic-design.DaVinciResolve"
+run = "move-node-to-workspace U"
+[[on-window-detected]]
+if.app-id = "com.blackmagic-design.DaVinciResolveLite"
 run = "move-node-to-workspace U"
 [[on-window-detected]]
 if.app-id = "com.iggsoftware.banktivity"
