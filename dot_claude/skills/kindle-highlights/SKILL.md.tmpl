@@ -1,0 +1,204 @@
+---
+name: kindle-highlights
+description: Convert a Kindle highlights PDF (Kindle Scribe "Export Notebook", or the highlights PDF any Kindle can send by email) into a Denote book note in a Tempo vault's Shelf, in the vault's own format (Org or Markdown). Highlight color is ignored; each highlight is classified by its text and context (quote / idea / research / action / plain), and quotes are appended to the vault's quotes list.
+allowed-tools: Read, Write, Bash, Glob
+argument-hint: [path-to-highlights.pdf] [--vault <path>]
+---
+
+Turn a Kindle highlights export into a Denote book note. The highlight color means
+nothing: the reader only captures, and this skill decides what each highlight is
+from its text and context. Quotes resurface in Tempo's quotes list; TODOs show up
+as tasks.
+
+## Configuration
+
+Nothing personal lives in this file. Resolve the vault in this order:
+
+1. `--vault <path>` in `$ARGUMENTS`.
+2. The `KINDLE_HIGHLIGHTS_VAULT` environment variable.
+{{- if .kindle_vault }}
+3. The default vault on this machine: `{{ .kindle_vault }}`
+{{- else }}
+3. Otherwise ask the user for the vault path, and suggest setting
+   `KINDLE_HIGHLIGHTS_VAULT` in a local, untracked shell file.
+{{- end }}
+
+A vault is a folder holding `.tempo/config.json`. If the vault is a Tempo
+*perspective* (a folder under `<vault root>/_perspectives/`), the **vault root** is
+the folder that contains `_perspectives/`; otherwise the vault root is the vault.
+
+Optional: `KINDLE_HIGHLIGHTS_INBOX` is the folder where exported PDFs land (for
+example a synced cloud folder). It is used only when no PDF is given.
+
+## Where the note goes
+
+- Target folder: `<vault>/shelf/3-Resources/📚 Books/` (create it if missing).
+- Never write into a folder named `org` (e.g. `shelf/3-Resources/org/`): Tempo
+  treats an `org` folder as a separate task source.
+- **Format:** read `"fileFormat"` from `<vault>/.tempo/config.json` (`"org"` or
+  `"markdown"`/`"md"`). Org → `.org`, Markdown → `.md`. If the key is missing, use
+  the extension most used by notes under `shelf/`. Read no other keys of that file.
+- Never delete or move the source PDF. Touch no other vault files except the quotes
+  list (step 5).
+
+## Inputs
+
+Two ways a PDF arrives; the output is the same:
+
+- **Kindle Scribe:** Export Notebook → a synced folder; an automation (e.g. Hazel)
+  can run this skill on each new PDF.
+- **Other Kindles:** export highlights as PDF by email, then pass the PDF in by hand.
+
+Resolution:
+- If `$ARGUMENTS` contains a PDF path, use it.
+- Else, if a PDF was attached in the conversation, use that.
+- Else use the most recently modified `*.pdf` in `KINDLE_HIGHLIGHTS_INBOX`.
+- Else ask for the PDF.
+
+## How the export looks
+
+The Kindle Scribe "Export Notebook" format (the emailed PDF carries the same
+essentials — title, author, highlights in order; its layout may differ, so parse
+what is there and leave out front-matter keys you can't find, e.g. `#+asin:` /
+`#+source:` when there is no kshare link):
+
+- A header with the **book title**, author (`by Surname, First`), and a
+  `read.amazon.com/kp/kshare?asin=XXXX` preview link (the ASIN is the book id).
+- An `Annotations (N)` summary, e.g. `3 Highlights | Pink (1), Green (1), Yellow (1)`.
+- Then one block per annotation:
+  - `Page NN | Highlight (Color)` followed by the highlighted **text** and a date.
+  - `Page NN | Note` followed by an **image of handwriting** — not machine text.
+- The color label only tells you the block is a highlight. Never use it to classify.
+
+## Output file
+
+### Denote file name
+`IDENTIFIER--TITLE-SLUG__KEYWORDS.org` (or `.md` in a Markdown vault)
+- `IDENTIFIER` = `date +%Y%m%dT%H%M%S`
+- `TITLE-SLUG` = the short book title (see below), lowercased, non-alphanumerics →
+  single hyphens, no leading/trailing hyphen
+- `KEYWORDS` = the filetags joined by `_`
+
+Example: `20260602T170000--ikigai-journey__book_highlights.org`
+
+### Short title rule
+Use the main title only: drop any subtitle — everything after the first `:`, ` - `
+or ` — `. Trim spaces. E.g. "Ikigai Journey: A Practical Guide to Finding Happiness
+and Purpose the Japanese Way" → `Ikigai Journey`, slug `ikigai-journey`. Use the
+short title for `#+title:` / `title:` and for `TITLE-SLUG`.
+
+### Org front matter — aligned exactly like this
+```
+#+title:      <Book Title>
+#+date:       [<YYYY-MM-DD Day HH:MM>]
+#+filetags:   :book:highlights:
+#+identifier: <IDENTIFIER>
+
+#+author:     <First Surname>
+#+source:     <read.amazon.com kshare link>
+#+asin:       <ASIN>
+```
+- The four standard keys (`title`, `date`, `filetags`, `identifier`) come first, in
+  that order, values aligned. Then a blank line, then the extra keys.
+- `date` uses Denote's inactive-timestamp form, e.g. `[2026-06-02 Tue 17:00]`.
+- `identifier` MUST equal the `IDENTIFIER` in the file name.
+- Filetags are always exactly `:book:highlights:` — never derived from the title or
+  subject. The file name keywords are therefore always `__book_highlights`.
+
+### Body — highlights in reading order
+One heading per highlight, in order — just the highlight text (plus TODO/tags). No
+per-line attribution: author and title live only in the header.
+```
+* <highlight text>
+```
+Put a blank line between headings. No page numbers. Never truncate highlight text.
+If the PDF shows part/section headers (e.g. "Part One: …"), keep them as `*`
+headings and nest highlights under them as `**`.
+
+### Classification rules
+Ignore color. Read each highlight's **text and context** (the passage, nearby
+highlights, the book's subject) and decide what it is. Org tags go at the end of
+the heading; `TODO` goes right after the stars.
+
+| Kind                                  | Becomes                         | Heading shape |
+|---------------------------------------|---------------------------------|---------------|
+| just interesting (default)            | a plain highlight               | `* <text>` |
+| a question / something to research    | research TODO                   | `* TODO <text>   :research:` |
+| a quote worth keeping and resurfacing | a quote                         | `* <text>   :quote:` |
+| something to act on                   | an actionable follow-up         | `* TODO <text>` |
+| a key idea to develop                 | a key idea                      | `* TODO <text>   :idea:` |
+
+How to decide:
+- **:quote:** a self-contained, memorable line that works out of context —
+  aphorism, striking phrasing. Be stingy: if everything is a quote, nothing is.
+- **TODO (action):** suggests something concrete to do — a practice, a habit, an
+  exercise, a recommendation.
+- **TODO :research:** a reference, name, book, study, term, or open question worth
+  looking up.
+- **TODO :idea:** a core concept or argument worth thinking through or developing.
+- **plain:** everything else, and whenever unsure. One kind per highlight.
+
+Use Org-native tags (`:quote:`, `:idea:`, `:research:`), not `#hashtags`, in Org
+notes. The `TODO` keyword makes follow-ups appear in the agenda; the tag tells
+idea and research apart from a plain action.
+
+### Markdown output (only when the vault's format is Markdown)
+Same note, same classification, Denote's Markdown form:
+```
+---
+title:      "<Book Title>"
+date:       <YYYY-MM-DDTHH:MM:SS+TZ>
+tags:       ["book", "highlights"]
+identifier: "<IDENTIFIER>"
+author:     "<First Surname>"
+source:     "<read.amazon.com kshare link>"
+asin:       "<ASIN>"
+---
+```
+Body: one line per highlight, blank line between, in reading order (part headers as
+`## ...`):
+
+| Kind     | Org                          | Markdown                 |
+|----------|------------------------------|--------------------------|
+| plain    | `* <text>`                   | `- <text>`               |
+| quote    | `* <text>   :quote:`         | `- <text> #quote`        |
+| action   | `* TODO <text>`              | `- [ ] <text>`           |
+| idea     | `* TODO <text>   :idea:`     | `- [ ] <text> #idea`     |
+| research | `* TODO <text>   :research:` | `- [ ] <text> #research` |
+
+### Handwritten notes
+Skip `Page NN | Note` blocks silently — they are images of handwriting. No `Notes`
+heading, no placeholder, no "not transcribed" line.
+
+## Steps
+
+1. Resolve the vault (Configuration) and the PDF (Inputs).
+2. Read the PDF and extract: title, author, ASIN/source link, and every annotation
+   with its page, type, text and date (ignore color).
+3. Build the note, classifying each highlight per the rules above.
+4. Read the vault format, compute `IDENTIFIER`, and write the note into
+   `<vault>/shelf/3-Resources/📚 Books/`.
+5. **Append the quotes to Tempo's quotes list.** Tempo shows one line from this list
+   on Today (Settings → Quotes); it does not read `:quote:` tags from Shelf notes.
+   - File: `<vault root>/quotes.org` (`quotes.md` in a Markdown vault). Perspectives
+     share the root's list.
+   - One `- <quote text>` line per quote, verbatim, on a single line. No author or
+     book suffix (an indented line under a quote would be glued onto it).
+   - If the file is missing, create it with `#+title: Quotes` (Org) / `# Quotes`
+     (Markdown) and a blank line.
+   - Append only. Skip a quote whose exact text is already a `- ` line. Never
+     rewrite, reorder or delete existing lines.
+6. Report: book title, the note's full path, quotes added (and skipped as
+   duplicates), and a per-kind count (quotes / actions / ideas / research / plain).
+   Mention where to find it in Tempo: Shelf → 3-Resources → 📚 Books.
+
+## Rules
+
+- Write the note only into the target folder, in the vault's format.
+- One note per book; never split a book across files.
+- Never classify by color; when unsure → plain highlight.
+- Ignore handwritten notes entirely.
+- Preserve highlighted text verbatim (curly quotes, em dashes, etc.).
+- Do not move, rename or delete the source PDF.
+- The quotes list is append-only for this skill; the user edits it by hand too.
+- Quote paths in shell commands — folder names contain spaces and emoji.
