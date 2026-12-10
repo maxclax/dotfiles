@@ -86,6 +86,7 @@
 (package! flymake-cspell)             ; cspell backend for flymake
 (package! auto-dark)                  ; Follow the macOS light/dark appearance
 (package! beacon)                     ; Highlight cursor position after scrolling/jumping
+(package! colorful-mode)              ; Show color codes in their color (+ui.el)
 (package! keycast)                    ; Display current command/key sequence in mode line
 (package! page-break-lines
   :recipe (:host github
