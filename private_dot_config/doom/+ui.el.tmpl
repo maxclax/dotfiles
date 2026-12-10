@@ -272,9 +272,9 @@
   (add-to-list 'dimmer-exclusion-predicates #'my/dimmer-exclude-terminal-p)
   (dimmer-mode 1))
 
-;; Enable rainbow-mode globally
-(use-package rainbow-mode
-  :hook ((prog-mode text-mode conf-mode) . rainbow-mode))
+;; Show color codes in their color
+(use-package! colorful-mode
+  :hook ((prog-mode text-mode conf-mode) . colorful-mode))
 
 ;; Form feed line display (^L characters as horizontal lines)
 (use-package! page-break-lines
