@@ -351,19 +351,22 @@ but still carries last cycle's ✅ date, which reads as though it were done."
                        ((org-agenda-overriding-header "🔥 Important & Urgent (Priority A)")
                         (org-agenda-skip-function
                          '(lambda ()
-                            (org-agenda-skip-entry-if 'todo '("WAITING" "HOLD"))))))
+                            (or (org-agenda-skip-entry-if 'todo '("WAITING" "HOLD"))
+                                (my/agenda-skip-far-date))))))
 
             (tags-todo "PRIORITY=\"B\"-someday"
                        ((org-agenda-overriding-header "📅 Important & Not Urgent (Priority B)")
                         (org-agenda-skip-function
                          '(lambda ()
-                            (org-agenda-skip-entry-if 'todo '("WAITING" "HOLD"))))))
+                            (or (org-agenda-skip-entry-if 'todo '("WAITING" "HOLD"))
+                                (my/agenda-skip-far-date))))))
 
             (tags-todo "PRIORITY=\"C\"-someday"
                        ((org-agenda-overriding-header "👥 Not Important & Urgent (Priority C)")
                         (org-agenda-skip-function
                          '(lambda ()
-                            (org-agenda-skip-entry-if 'todo '("WAITING" "HOLD"))))))
+                            (or (org-agenda-skip-entry-if 'todo '("WAITING" "HOLD"))
+                                (my/agenda-skip-far-date))))))
 
             (tags-todo "project-INBOX-hold-someday-shopping"
                        ((org-agenda-overriding-header "🚫 Stuck Projects (no next actions)")
@@ -819,19 +822,19 @@ but still carries last cycle's ✅ date, which reads as though it were done."
                         (org-agenda-skip-function
                          '(lambda ()
                             (or (org-agenda-skip-entry-if 'todo '("WAITING" "HOLD"))
-                                (my/agenda-skip-far-deadline))))))
+                                (my/agenda-skip-far-date))))))
             (tags-todo "PRIORITY=\"B\"-someday"
                        ((org-agenda-overriding-header "📅 Important & Not Urgent (Priority B)")
                         (org-agenda-skip-function
                          '(lambda ()
                             (or (org-agenda-skip-entry-if 'todo '("WAITING" "HOLD"))
-                                (my/agenda-skip-far-deadline))))))
+                                (my/agenda-skip-far-date))))))
             (tags-todo "PRIORITY=\"C\"-someday"
                        ((org-agenda-overriding-header "👥 Not Important & Urgent (Priority C)")
                         (org-agenda-skip-function
                          '(lambda ()
                             (or (org-agenda-skip-entry-if 'todo '("WAITING" "HOLD"))
-                                (my/agenda-skip-far-deadline))))))))
+                                (my/agenda-skip-far-date))))))))
 
           ;; Shopping & Selling Lists
           ("b" "Buy & Sell"
@@ -976,15 +979,16 @@ Used as the `file+function' capture target and by the refile helpers."
       (apply #'color-rgb-to-hex (append mix '(2)))))
 
   (defvar my/agenda-matrix-deadline-days 14
-    "Matrix view hides tasks whose deadline is further away than this.")
+    "Priority blocks hide tasks dated further away than this.")
 
-  (defun my/agenda-skip-far-deadline ()
-    "Skip the entry when its deadline is more than `my/agenda-matrix-deadline-days' away."
-    (let ((deadline (org-get-deadline-time (point))))
-      (when (and deadline
-                 (time-less-p (time-add (current-time)
-                                        (days-to-time my/agenda-matrix-deadline-days))
-                              deadline))
+  (defun my/agenda-skip-far-date ()
+    "Skip the entry when its deadline or scheduled date is more than
+`my/agenda-matrix-deadline-days' away."
+    (let ((limit (time-add (current-time) (days-to-time my/agenda-matrix-deadline-days)))
+          (deadline (org-get-deadline-time (point)))
+          (scheduled (org-get-scheduled-time (point))))
+      (when (or (and deadline (time-less-p limit deadline))
+                (and scheduled (time-less-p limit scheduled)))
         (or (outline-next-heading) (point-max)))))
 
   ;; Eisenhower Matrix priority system (A=I-U, B=I-NU, C=NI-U, D=NI-NU)
