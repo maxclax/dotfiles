@@ -3087,7 +3087,7 @@ Local <img> sources become `my/web-static-url' links, captions stay
             ;; Medium shows the figcaption; drop Org's "Figure N:" prefix.
             (setq html (replace-regexp-in-string
                         "<span class=\"figure-number\">[^<]*</span>" "" html t t))
-            ;; Alt text is the caption (else the title), not the file name.
+            ;; Alt text is :alt, else the caption, else the title.
             (setq html (replace-regexp-in-string
                         "<figure[^>]*>\\(?:.\\|\n\\)*?</figure>"
                         (lambda (m)
@@ -3098,11 +3098,19 @@ Local <img> sources become `my/web-static-url' links, captions stay
                                          (and title (org-html-encode-plain-text title)))))
                               (if alt
                                   (replace-regexp-in-string
-                                   "\\(<img [^>]*\\)alt=\"[^\"]*\""
+                                   "<img src=\"\\([^\"]*\\)\"[^>]*?\\(alt=\"\\([^\"]*\\)\"\\)"
                                    (lambda (i)
-                                     (concat (match-string 1 i)
-                                             (format "alt=\"%s\""
-                                                     (replace-regexp-in-string "\"" "&quot;" alt))))
+                                     ;; An explicit :alt wins over the caption.
+                                     (if (save-match-data
+                                           (let ((old (match-string 3 i))
+                                                 (src (match-string 1 i)))
+                                             (equal (url-unhex-string old)
+                                                    (url-unhex-string
+                                                     (file-name-nondirectory src)))))
+                                         (concat (substring i 0 (match-beginning 2))
+                                                 (format "alt=\"%s\""
+                                                         (replace-regexp-in-string "\"" "&quot;" alt)))
+                                       i))
                                    m t t)
                                 m))))
                         html t t))
