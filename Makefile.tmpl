@@ -69,11 +69,25 @@ hm_update:
 	  HOMEBREW_NO_REQUIRE_TAP_TRUST=1 brew bundle cleanup --file="$$BREWFILE" --zap --force || true; \
 	fi; \
 	HOMEBREW_NO_REQUIRE_TAP_TRUST=1 brew cleanup || true
+	@$(MAKE) aerospace_refresh
 {{- else }}
 	@echo "👤 Applying Home Manager configuration (user-only)..."
 	home-manager switch --flake ~/.config/home-manager-flake
 {{- end }}
 	@echo "✅ Update complete! Run 'make hm_commit' to commit the changes"
+
+# An updated AeroSpace.app keeps its old process, which stops tiling new windows.
+aerospace_refresh:
+	@command -v aerospace >/dev/null 2>&1 && pgrep -xq AeroSpace || exit 0; \
+	V=$$(aerospace --version 2>/dev/null); \
+	C=$$(echo "$$V" | sed -n 's/.*client version: //p'); \
+	S=$$(echo "$$V" | sed -n 's/.*server version: //p'); \
+	if [ -n "$$C" ] && [ -n "$$S" ] && [ "$$C" != "$$S" ]; then \
+	  echo "🪟 Restarting AeroSpace ($$S → $$C)..."; \
+	  osascript -e 'quit app "AeroSpace"'; \
+	  for i in 1 2 3 4 5 6 7 8 9 10; do pgrep -xq AeroSpace || break; sleep 1; done; \
+	  open -a AeroSpace; \
+	fi
 
 # Commit the CURRENT (system) flake.lock on main via its worktree, then merge
 # main back here: history keeps one lock commit plus the merge, never a
