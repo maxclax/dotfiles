@@ -155,6 +155,7 @@ encryption = "age"
     podmanEnabled = {{ promptBoolOnce . "podmanEnabled" "Enable Podman container engine?" false }}
     dockerEnabled = {{ promptBoolOnce . "dockerEnabled" "Enable Docker container engine?" false }}
     containerEngine = {{ promptStringOnce . "containerEngine" "Container engine to use (podman or docker)" "podman" | quote }}
+    podmanImageDir = {{ promptStringOnce . "podmanImageDir" "Folder for the Podman VM disk, e.g. on an external drive (empty = default)" "" | quote }}
 
     goEnabled = {{ promptBoolOnce . "goEnabled" "Enable Go development environment?" false }}
     rustEnabled = {{ promptBoolOnce . "rustEnabled" "Enable Rust development environment?" false }}

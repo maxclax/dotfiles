@@ -81,6 +81,7 @@ emacsEnabledClient = false
 podmanEnabled = false
 dockerEnabled = false
 containerEngine = "podman"
+podmanImageDir = ""
 
 goEnabled = false
 rustEnabled = false
