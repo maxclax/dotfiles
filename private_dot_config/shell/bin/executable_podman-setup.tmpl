@@ -1,0 +1,90 @@
+#!/bin/bash
+# podman-setup -*- mode: sh; -*-
+set -e
+
+# Folder for the VM disk; empty keeps Podman's default.
+IMAGE_DIR={{ get . "podmanImageDir" | quote }}
+
+show_help() {
+	cat <<HELP
+Usage: podman-setup [OPTIONS]
+
+Create and start the Podman machine. Defaults come from containers.conf.
+
+Options:
+    -c, --cpu NUM        Number of CPUs
+    -m, --memory NUM     Memory in MB
+    -d, --disk NUM       Disk size in GB
+    -i, --image-dir DIR  Folder for the VM disk (now: ${IMAGE_DIR:-Podman default})
+    -h, --help           Show this help message
+
+Example:
+    podman-setup -c 6 -m 8192 -d 100
+HELP
+}
+
+fail() {
+	echo "Error: $*" >&2
+	exit 1
+}
+
+ARGS=(-v /Users -v /Volumes)
+while [[ $# -gt 0 ]]; do
+	case $1 in
+	-h | --help)
+		show_help
+		exit 0
+		;;
+	-c | --cpu | -m | --memory | -d | --disk | -i | --image-dir)
+		[ -n "${2:-}" ] || fail "$1 needs a value"
+		case $1 in
+		-c | --cpu) ARGS+=(--cpus "$2") ;;
+		-m | --memory) ARGS+=(--memory "$2") ;;
+		-d | --disk) ARGS+=(--disk-size "$2") ;;
+		-i | --image-dir) IMAGE_DIR="$2" ;;
+		esac
+		shift 2
+		;;
+	*)
+		echo "Unknown option: $1"
+		show_help
+		exit 1
+		;;
+	esac
+done
+
+# Check the target before creating anything.
+if [ -n "$IMAGE_DIR" ]; then
+	[[ "$IMAGE_DIR" == /* ]] || fail "$IMAGE_DIR is not an absolute path"
+	command -v jq >/dev/null || fail "jq is not installed"
+	[ -d "$(dirname "$IMAGE_DIR")" ] || fail "$(dirname "$IMAGE_DIR") not found, is the drive connected?"
+	mkdir -p "$IMAGE_DIR"
+	for f in "$IMAGE_DIR"/podman-machine-default*; do
+		[ ! -e "$f" ] || fail "$f already exists, not overwriting it"
+	done
+fi
+
+echo "Initializing podman machine..."
+podman machine init "${ARGS[@]}"
+
+# Podman has no option for the disk's folder, only ImagePath in its own JSON.
+if [ -n "$IMAGE_DIR" ]; then
+	config="$(podman machine inspect podman-machine-default | jq -er '.[0].ConfigDir.Path')/podman-machine-default.json"
+	old="$(jq -er '.ImagePath.Path' "$config")"
+	new="$IMAGE_DIR/$(basename "$old")"
+	echo "Moving the VM disk to $new..."
+	cp -p "$old" "$new"
+	jq -c --arg path "$new" '.ImagePath.Path = $path' "$config" >"$config.tmp"
+	mv "$config.tmp" "$config"
+	rm "$old"
+fi
+
+podman machine start
+podman machine stop
+podman machine start
+
+# set up for ryuk testcontainers
+echo "Setting up testcontainers configuration..."
+echo "ryuk.container.privileged = true" >~/.testcontainers.properties
+
+echo "Podman setup completed successfully!"
