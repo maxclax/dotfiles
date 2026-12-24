@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Medium: keep alt text and captions on paste
 // @namespace    dotfiles
-// @version      1.1.0
+// @version      1.2.0
 // @description  Medium drops image alt text and captions on paste; fill them back in from the clipboard HTML.
 // @match        https://medium.com/*
 // @match        https://*.medium.com/*
@@ -82,6 +82,17 @@
     return false;
   }
 
+  // Type only when the selection is really inside the box: a selected picture
+  // would be replaced by the text.
+  function typeInto(box, text) {
+    const selection = getSelection();
+    if (!box?.isConnected) return false;
+    selection.selectAllChildren(box);
+    if (!selection.rangeCount || !box.contains(selection.anchorNode)) return false;
+    if (!box.contains(selection.focusNode) || box.querySelector("img")) return false;
+    return document.execCommand("insertText", false, text);
+  }
+
   async function fill(getImage, alt) {
     const img = getImage();
     img.scrollIntoView({ block: "center" });
@@ -100,8 +111,7 @@
     if (!field) return false;
     await sleep(300);
     field.focus();
-    getSelection().selectAllChildren(field);
-    document.execCommand("insertText", false, alt);
+    typeInto(field, alt);
     await sleep(300);
     const press = (action) => {
       const b = [...document.querySelectorAll(`[data-action=${action}]`)].filter(visible).pop();
@@ -137,10 +147,8 @@
     if (!find()) return false;
     click(find());
     await sleep(300);
-    const box = find();
     document.querySelector(EDITOR).focus({ preventScroll: true });
-    getSelection().selectAllChildren(box);
-    document.execCommand("insertText", false, caption);
+    if (!typeInto(find(), caption)) return false;
     await sleep(1000);
     return captionOf(getImage()) === caption;
   }
@@ -153,12 +161,19 @@
       return;
     }
     const failed = [];
+    const check = (n) => {
+      if (fresh().length < pics.length) {
+        throw new Error(`picture ${n + 1} disappeared, press Cmd+Z`);
+      }
+    };
     for (let n = 0; n < pics.length; n++) {
       const { alt, caption } = pics[n];
       const image = () => fresh()[n];
       say(`Pictures: ${n + 1} of ${pics.length}, please don't type…`);
       if (alt && !(await fill(image, alt))) failed.push(`${n + 1} (alt text)`);
+      check(n);
       if (caption && !(await fillCaption(image, caption))) failed.push(`${n + 1} (caption)`);
+      check(n);
     }
     say(
       failed.length
