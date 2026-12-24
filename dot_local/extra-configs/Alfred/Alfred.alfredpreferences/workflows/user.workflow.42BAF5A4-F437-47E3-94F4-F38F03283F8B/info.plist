@@ -7,18 +7,7 @@
 	<key>connections</key>
 	<dict>
 		<key>22219672-363B-4D56-AE66-C8BF9A98CA98</key>
-		<array>
-			<dict>
-				<key>destinationuid</key>
-				<string>A82F7BDF-A342-4AC5-A3D7-02A359413D96</string>
-				<key>modifiers</key>
-				<integer>0</integer>
-				<key>modifiersubtext</key>
-				<string></string>
-				<key>vitoclose</key>
-				<false/>
-			</dict>
-		</array>
+		<array/>
 		<key>7692FDDB-832B-4091-B6A0-4A67C75ED38C</key>
 		<array>
 			<dict>
@@ -49,7 +38,7 @@
 		<array>
 			<dict>
 				<key>destinationuid</key>
-				<string>A82F7BDF-A342-4AC5-A3D7-02A359413D96</string>
+				<string>02CF2202-1905-4C60-ADD1-76220F344AAC</string>
 				<key>modifiers</key>
 				<integer>0</integer>
 				<key>modifiersubtext</key>
@@ -194,6 +183,27 @@ printf %s "$OUT"
 			<key>version</key>
 			<integer>2</integer>
 		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>count</key>
+				<integer>1</integer>
+				<key>keychar</key>
+				<string>Space</string>
+				<key>keycode</key>
+				<integer>49</integer>
+				<key>keymod</key>
+				<integer>393216</integer>
+				<key>overridewithargument</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.dispatchkeycombo</string>
+			<key>uid</key>
+			<string>02CF2202-1905-4C60-ADD1-76220F344AAC</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
 	</array>
 	<key>readme</key>
 	<string>Capture text into an Org inbox from anywhere in macOS.
@@ -217,6 +227,13 @@ NOTES
 </string>
 	<key>uidata</key>
 	<dict>
+		<key>02CF2202-1905-4C60-ADD1-76220F344AAC</key>
+		<dict>
+			<key>xpos</key>
+			<real>255</real>
+			<key>ypos</key>
+			<real>275</real>
+		</dict>
 		<key>0D4F078C-5DA0-4207-A237-60CD014D3A96</key>
 		<dict>
 			<key>xpos</key>
