@@ -145,7 +145,7 @@ External repositories are managed via `.chezmoiexternal.yaml.tmpl`:
 
 ### Security
 
-- Age encryption for sensitive files (identity: `~/.ssh/dotfiles`)
+- Age encryption for sensitive files (identity: `~/.config/chezmoi/key.txt`)
 - 1Password CLI integration for secure credential storage
 - Git signing configuration with SSH keys
 - Encrypted backup system with restic (resticprofile)
