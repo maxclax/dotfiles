@@ -1,3 +1,14 @@
+# mise manages developer tools; Nix has the CLI, Homebrew the apps.
+[tools]
+node = "24"
+deno = "latest"
+codex = "latest"
+"npm:cspell" = "latest"
+"npm:@earendil-works/pi-coding-agent" = "latest"
+
+[settings]
+idiomatic_version_file_enable_tools = ["node"] # read .nvmrc / .node-version
+
 # Trial: AeroSpace is the first app managed by mise instead of nix-darwin.
 # Its settings stay in ~/.config/aerospace (chezmoi).
 [bootstrap.packages]
