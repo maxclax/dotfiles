@@ -116,7 +116,6 @@
     taps = [
       "antiwork/cli"                # Gumroad CLI
       "maxclax/tap"                 # Sunclax
-      "nikitabobko/tap"             # AeroSpace window manager (upstream, stable channel)
       "sflinter/tap"                # banktivity-swift-mcp
     ];
 
@@ -130,13 +129,14 @@
       # nixpkgs: upstream moves fast and brew ships a Metal-enabled bottle,
       # where nixpkgs lags and may build from source.
       "llama.cpp"                   # Local LLM inference — GGUF models on Metal
+      "mise"                        # Installs what ~/.config/mise/config.toml declares (AeroSpace)
       "mole"                        # Deep clean and optimize your Mac
+      { name = "ruby"; link = false; } # mise needs Ruby 3+ to read third-party taps
       "snort"                       # Network intrusion detection system
     ];
 
     casks = [
       "1Password"                   # Password manager and secure vault
-      "aerospace"                   # Tiling window manager (stable channel, upstream tap)
       "alacritty"                   # GPU-accelerated terminal
       "alfred"                      # Productivity app and launcher
       "balenaetcher"                # Flash OS images to SD cards & USB drives
@@ -205,7 +205,6 @@
       "Boom 3D" = 1233048948;          # System-wide audio equalizer and volume booster
       "Brother Transfer Express" = 1627217996; # File transfer utility for Brother devices
       "Cyberduck" = 409222199;         # FTP/SFTP client for file transfers
-      "DaVinci Resolve" = 571213070;   # Free video editor, color, audio, VFX
       "Disk Speed Test" = 425264550;   # Measure disk read/write performance
       "Endel" = 1346247457;            # Personalized focus and sleep soundscapes
       "Final Cut Pro" = 424389933;     # Apple professional video editor
