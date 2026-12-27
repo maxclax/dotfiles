@@ -1,0 +1,4 @@
+# Trial: AeroSpace is the first app managed by mise instead of nix-darwin.
+# Its settings stay in ~/.config/aerospace (chezmoi).
+[bootstrap.packages]
+"brew-cask:nikitabobko/tap/aerospace" = { os = "macos" }

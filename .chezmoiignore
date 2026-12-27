@@ -11,6 +11,7 @@ install.sh
 .config/aerospace
 .config/containers
 .config/homebrew
+.config/mise
 .hammerspoon
 .local/bin/sign-file
 .local/share/eusign
