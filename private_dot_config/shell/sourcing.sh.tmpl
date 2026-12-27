@@ -33,21 +33,6 @@ function virtual_env_activate() {
 	fi
 }
 
-function node_version_manager() {
-	if [[ -z "$NVMRC_PATH" ]]; then
-		if [ -f .nvmrc ]; then
-			nvm use
-			export NVMRC_PATH=$PWD/.nvmrc
-		fi
-	else
-		parent_nvmdir="$(dirname "$NVMRC_PATH")"
-		if [[ "$PWD"/ != "$parent_nvmdir"/* ]]; then
-			nvm deactivate
-			export NVMRC_PATH=""
-		fi
-	fi
-}
-
 function zsh_completion() {
 	# Makefile completion
 	zstyle ':completion:*:*:make:*' tag-order 'targets'

@@ -182,7 +182,6 @@ export LOCAL_GIT_REPOS_PATH={{ .gitLocalRepositories | quote  }} # Local Git rep
 add_to_path append "$HOME/.docker/bin"
 {{ end }}
 
-add_to_path append "$HOME/.deno/bin"
 add_to_path append "$HOME/.cargo/bin"
 add_to_path append "$HOME/go/bin"
 add_to_path append "$HOME/.rd/bin"
@@ -210,6 +209,7 @@ add_to_path prepend "$HOME/.nix-profile/bin"
 add_to_path prepend "$HOME/.local/state/nix/profiles/home-manager/home-path/bin"
 # User-installed binaries (highest priority - after Nix to override)
 add_to_path prepend "$HOME/.local/bin"        # user-installed binaries
+add_to_path prepend "$HOME/.local/share/mise/shims" # node, deno & co. (mise)
 
 # ============================================================================
 # AI Development Tools Configuration

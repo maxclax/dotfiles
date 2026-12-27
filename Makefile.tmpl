@@ -78,13 +78,15 @@ hm_update:
 {{- end }}
 	@echo "✅ Update complete! Run 'make hm_commit' to commit the changes"
 
-# Install and upgrade the apps declared in ~/.config/mise/config.toml. Runs
+# Install and upgrade the apps and tools declared in ~/.config/mise/config.toml. Runs
 # after the Homebrew cleanup, which removes the copies Homebrew still owns.
 mise_apply:
 	@command -v mise >/dev/null 2>&1 || { echo "mise not installed yet"; exit 0; }; \
 	echo "📦 Applying mise packages..."; \
 	mise bootstrap packages apply --manager brew-cask --yes && \
-	mise bootstrap packages upgrade --manager brew-cask --yes
+	mise bootstrap packages upgrade --manager brew-cask --yes || echo "⚠️  mise apps not updated"; \
+	echo "📦 Updating mise tools..."; \
+	cd ~ && mise install --yes && mise upgrade --yes || echo "⚠️  mise tools not updated"
 
 # An updated AeroSpace.app keeps its old process, which stops tiling new windows.
 aerospace_refresh:
