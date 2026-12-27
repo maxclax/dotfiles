@@ -40,7 +40,7 @@ key-mapping.preset = 'qwerty'
 # See https://nikitabobko.github.io/AeroSpace/commands#move-mouse
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 on-focus-changed = "move-mouse window-lazy-center"
-exec-on-workspace-change = ['/bin/sh', '-c', 'case "$AEROSPACE_FOCUSED_WORKSPACE" in 1|2|4|9|M|I) /run/current-system/sw/bin/aerospace layout v_accordion ;; esac']
+exec-on-workspace-change = ['/bin/sh', '-c', 'case "$AEROSPACE_FOCUSED_WORKSPACE" in 1|2|4|9|M|I) /opt/homebrew/bin/aerospace layout v_accordion ;; esac']
 
 [gaps]
 inner.horizontal = [{ monitor."Retina" = 1 }, 7]
