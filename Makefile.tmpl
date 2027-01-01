@@ -48,7 +48,7 @@ hm_update:
 	cd ~/.config/home-manager-flake && nix flake update
 	@echo "📋 Building and diffing changes..."
 {{- if and (eq .chezmoi.os "darwin") (not .extraUser) }}
-	cd ~/.config/home-manager-flake && sudo darwin-rebuild build --flake . && \
+	@cd ~/.config/home-manager-flake && sudo darwin-rebuild build --flake . && \
 		nix store diff-closures /run/current-system ./result && \
 		rm -f ./result || { cp $(HOME)/.cache/hm-flake.lock.prev flake.lock; echo "❌ Build failed — flake.lock restored, nothing changed"; exit 1; }
 {{- else }}
