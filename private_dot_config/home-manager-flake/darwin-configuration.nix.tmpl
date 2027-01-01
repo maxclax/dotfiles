@@ -7,6 +7,7 @@
 
   # Enable nix experimental features
   nix.settings.experimental-features = "nix-command flakes";
+  nix.settings.warn-dirty = false; # the flake folder is always "dirty" under chezmoi
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
