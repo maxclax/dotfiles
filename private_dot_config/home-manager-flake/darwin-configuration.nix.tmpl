@@ -92,7 +92,8 @@
     sudo -u "{{ .chezmoi.username }}" killall Dock 2>/dev/null || true
     sudo -u "{{ .chezmoi.username }}" killall Finder 2>/dev/null || true
     sudo -u "{{ .chezmoi.username }}" killall SystemUIServer 2>/dev/null || true
-    sudo -u "{{ .chezmoi.username }}" killall ControlCenter 2>/dev/null || true
+    # By path: Elgato's light app is also named ControlCenter.
+    sudo -u "{{ .chezmoi.username }}" /usr/bin/pkill -f '^/System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter' 2>/dev/null || true
     sudo -u "{{ .chezmoi.username }}" killall cfprefsd 2>/dev/null || true
 
     # Wait a moment for processes to restart
@@ -150,6 +151,7 @@
       "cursor"                      # AI code editor
       "daisydisk"                   # Disk space analyzer with visual interface
       "deezer"                      # Music streaming player
+      "elgato-control-center"       # Elgato key lights
       "emacs-app"                   # Emacs text editor with macOS integration
       "espanso"                     # Text expander for productivity
       "firefox"                     # Mozilla web browser

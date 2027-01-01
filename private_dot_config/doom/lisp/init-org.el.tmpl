@@ -2805,11 +2805,13 @@ behaviour."
 
 ;; Reset function for checklists
 (defun my/org-reset-checklist ()
-  "Reset all DONE items to TODO and uncheck all checkboxes in current buffer."
+  "Reset all DONE items to TODO and uncheck all checkboxes in current buffer.
+Also drop CLOSED dates, checkbox stamps and logbooks from the last run."
   (interactive)
   (save-excursion
     (goto-char (point-min))
-    (let ((todo-count 0)
+    (let ((case-fold-search nil)        ; "* Done ..." is a title, not a state
+          (todo-count 0)
           (checkbox-count 0))
 
       ;; Reset DONE/CANCELLED to TODO while preserving heading levels
@@ -2817,12 +2819,25 @@ behaviour."
         (replace-match "\\1 TODO " nil nil)
         (setq todo-count (1+ todo-count)))
 
+      ;; Drop CLOSED dates, keeping SCHEDULED/DEADLINE on the same line
+      (goto-char (point-min))
+      (while (re-search-forward
+              "^\\*+ .*\n\\([ \t]*\\(?:CLOSED\\|SCHEDULED\\|DEADLINE\\):.*\\)" nil t)
+        (goto-char (match-beginning 1))
+        (when (re-search-forward "CLOSED: *\\[[^]\n]*\\][ \t]*" (line-end-position) t)
+          (replace-match "")
+          (beginning-of-line)
+          (if (looking-at "[ \t]*\n?\\'\\|[ \t]*\n")
+              (replace-match "")
+            (end-of-line)
+            (delete-horizontal-space))))
+
       ;; Reset checked checkboxes to unchecked, dropping their completion
       ;; stamps (see `my/org-checkbox-stamp-line') so a reused checklist
       ;; doesn't carry last run's dates
       (goto-char (point-min))
-      (while (re-search-forward "^[ \t]*- \\[X\\]" nil t)
-        (replace-match "- [ ]" nil nil)
+      (while (re-search-forward "^\\([ \t]*\\)- \\[[Xx]\\]" nil t)
+        (replace-match "\\1- [ ]")
         (save-excursion
           (beginning-of-line)
           (when (re-search-forward my/org-checkbox-stamp-regexp
@@ -2832,7 +2847,7 @@ behaviour."
 
       ;; Remove logbook entries
       (goto-char (point-min))
-      (while (re-search-forward ":LOGBOOK:\n\\(.*\n\\)*?:END:" nil t)
+      (while (re-search-forward "^[ \t]*:LOGBOOK:\n\\(.*\n\\)*?[ \t]*:END:[ \t]*\n?" nil t)
         (replace-match ""))
 
       (message "Reset %d TODO items and %d checkboxes" todo-count checkbox-count))))
