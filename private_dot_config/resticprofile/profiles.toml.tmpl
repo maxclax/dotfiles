@@ -152,14 +152,9 @@ repository = {{ .resticRepo | printf "%s/media-disk" | quote }}
 # Fail clearly when the disk is not connected
 run-before = {{ printf "test -d '%s/.apps'" .media_disk_dir | quote }}
 source = [
-    {{ printf "%s/.apps" .media_disk_dir | quote }},
-    {{ printf "%s/.builds/*/archives" .media_disk_dir | quote }},
-    {{ printf "%s/Editors/FCP" .media_disk_dir | quote }},
-    {{ printf "%s/Editors/Insta360Studio" .media_disk_dir | quote }},
-    {{ printf "%s/Library/LUTs" .media_disk_dir | quote }},
-    {{ printf "%s/Library/Music_SFX" .media_disk_dir | quote }},
-    {{ printf "%s/Movies/Final Cut Backups.localized" .chezmoi.homeDir | quote }},
-    {{ printf "%s/Library/Application Support/Blackmagic Design/DaVinci Resolve/Resolve Project Library" .chezmoi.homeDir | quote }},
+{{- range list ".apps" ".builds/*/archives" "Editors" "Library" }}
+    {{ printf "%s/%s" $.media_disk_dir . | quote }},
+{{- end }}
 ]
 exclude = [
     ".DS_Store",
@@ -167,7 +162,11 @@ exclude = [
     "Render Files",
     "Transcoded Media",
     "Analysis Files",
-    # course footage
+    # other caches and large videos
+    "CacheClip",
+    "Editors/transcoded_media",
+    "Editors/Exports",
+    "Library/Courses",
     "Project Media",
     "node_modules",
     ".venv",
