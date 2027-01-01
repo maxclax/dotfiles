@@ -141,5 +141,38 @@ repository = {{ .resticRepo | printf "%s/primary-vault" | quote }}
 source  = [{{ .primary_vault_dir | quote }}]
 exclude = [".DS_Store", ".Trash"]
 {{- end }}
+{{- if index . "media_disk_dir" }}
+
+# ── Media disk (projects and app material, no footage) ────────────────────────
+[media-disk]
+inherit    = "base"
+repository = {{ .resticRepo | printf "%s/media-disk" | quote }}
+
+[media-disk.backup]
+# Fail clearly when the disk is not connected
+run-before = {{ printf "test -d '%s/.apps'" .media_disk_dir | quote }}
+source = [
+    {{ printf "%s/.apps" .media_disk_dir | quote }},
+    {{ printf "%s/.builds/*/archives" .media_disk_dir | quote }},
+    {{ printf "%s/Editors/FCP" .media_disk_dir | quote }},
+    {{ printf "%s/Editors/Insta360Studio" .media_disk_dir | quote }},
+    {{ printf "%s/Library/LUTs" .media_disk_dir | quote }},
+    {{ printf "%s/Library/Music_SFX" .media_disk_dir | quote }},
+    {{ printf "%s/Movies/Final Cut Backups.localized" .chezmoi.homeDir | quote }},
+    {{ printf "%s/Library/Application Support/Blackmagic Design/DaVinci Resolve/Resolve Project Library" .chezmoi.homeDir | quote }},
+]
+exclude = [
+    ".DS_Store",
+    # Final Cut makes these again
+    "Render Files",
+    "Transcoded Media",
+    "Analysis Files",
+    # course footage
+    "Project Media",
+    "node_modules",
+    ".venv",
+    "__pycache__",
+]
+{{- end }}
 
 {{- end }}
