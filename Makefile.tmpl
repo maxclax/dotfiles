@@ -122,8 +122,13 @@ hm_list:
 	@home-manager packages | sort
 
 hm_rollback:
+{{- if and (eq .chezmoi.os "darwin") (not .extraUser) }}
+	@echo "🔄 Rolling back to the previous system version..."
+	sudo darwin-rebuild --rollback
+{{- else }}
 	@echo "🔄 Rolling back Home Manager..."
 	home-manager rollback
+{{- end }}
 	@echo "✅ Rollback complete!"
 
 # Bump only the home-manager input, leaving nixpkgs pinned: a nixpkgs revision
